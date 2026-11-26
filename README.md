@@ -27,6 +27,10 @@ Telegram (aiogram 3)
 
 Ответы `/ask` и раздел «Выводы» в справке генерируются моделью **строго по фактам из базы**: модель не придумывает данные, а при нехватке сведений прямо сообщает об этом. Сами данные хранятся локально у владельца.
 
+## Безопасность секретов
+
+Токен бота и ключ API **не публикуются в git** — это небезопасно: GitHub автоматически сканирует публичные репозитории и отзывает утёкшие токены, а бота можно угнать за минуты. Секреты хранятся только в локальном файле `.env`, который исключён из git через `.gitignore`. Скрипт `setup.sh` создаёт его интерактивно и ставит права доступа 600.
+
 ## Быстрый старт
 
 1. Создайте бота у [@BotFather](https://t.me/BotFather) в Telegram и получите токен.
@@ -39,10 +43,12 @@ Telegram (aiogram 3)
 ```bash
 git clone https://github.com/goldbear007/object-assistant-bot.git
 cd object-assistant-bot
-cp .env.example .env        # заполните BOT_TOKEN и LLM_API_KEY
+bash setup.sh               # спросит BOT_TOKEN, LLM_API_KEY, ADMIN_ID и создаст .env
 pip install -r requirements.txt
-python bot.py
+python bot.py               # или: docker compose up -d --build
 ```
+
+Файл `.env` можно создать и вручную: `cp .env.example .env` и заполнить значения.
 
 ## Настройка (.env)
 
@@ -81,7 +87,7 @@ python bot.py
 ## Запуск через Docker
 
 ```bash
-cp .env.example .env   # заполните настройки
+bash setup.sh               # создаст .env (его использует docker compose)
 docker compose up -d --build
 ```
 
@@ -117,6 +123,7 @@ sudo systemctl enable --now object-assistant-bot
 object-assistant-bot/
 ├── bot.py               # точка входа (aiogram 3, polling)
 ├── config.py            # конфигурация из .env
+├── setup.sh             # интерактивное создание .env
 ├── prompts.py           # системные подсказки языкового ядра
 ├── keyboards.py         # клавиатуры Telegram
 ├── core/
